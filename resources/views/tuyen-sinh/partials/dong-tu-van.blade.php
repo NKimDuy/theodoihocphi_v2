@@ -1,0 +1,15 @@
+{{-- Một dòng bảng 2 - phần II (phụ trách tư vấn tuyển sinh). --}}
+@php $loi = fn ($o) => $errors->has("tu_van.$i.$o") ? 'has-error' : ''; @endphp
+<tr class="dong-nguoi-nhan">
+    <td class="text-center js-tt"></td>
+    <td class="{{ $loi('ho_ten') }}"><input type="text" name="tu_van[{{ $i }}][ho_ten]" class="form-control input-sm" maxlength="100" value="{{ $d['ho_ten'] ?? '' }}"></td>
+    <td class="{{ $loi('cccd') }}"><input type="text" name="tu_van[{{ $i }}][cccd]" class="form-control input-sm" maxlength="12" value="{{ $d['cccd'] ?? '' }}"></td>
+    <td class="{{ $loi('mst') }}"><input type="text" name="tu_van[{{ $i }}][mst]" class="form-control input-sm" maxlength="20" value="{{ $d['mst'] ?? '' }}"></td>
+    <td class="{{ $loi('chuc_vu') }}"><input type="text" name="tu_van[{{ $i }}][chuc_vu]" class="form-control input-sm" maxlength="255" value="{{ $d['chuc_vu'] ?? '' }}"></td>
+    <td class="{{ $loi('dinh_muc') }}"><input type="text" name="tu_van[{{ $i }}][dinh_muc]" class="form-control input-sm text-right o-tien js-dinh-muc" value="{{ $hienTien($d['dinh_muc'] ?? '') }}"></td>
+    <td class="{{ $loi('so_luong_sv') }}" style="min-width:70px"><input type="text" name="tu_van[{{ $i }}][so_luong_sv]" class="form-control input-sm text-center js-so-luong" value="{{ $d['so_luong_sv'] ?? '' }}"></td>
+    <td class="o-tu-dong text-right js-thanh-tien"></td>
+    <td class="{{ $loi('ngan_hang') }}"><input type="text" name="tu_van[{{ $i }}][ngan_hang]" class="form-control input-sm" maxlength="255" value="{{ $d['ngan_hang'] ?? '' }}"></td>
+    <td class="{{ $loi('so_tai_khoan') }}"><input type="text" name="tu_van[{{ $i }}][so_tai_khoan]" class="form-control input-sm" maxlength="30" value="{{ $d['so_tai_khoan'] ?? '' }}"></td>
+    <td class="text-center"><button type="button" class="btn btn-xs btn-danger js-xoa-dong" title="Xóa dòng"><i class="fa fa-times"></i></button></td>
+</tr>

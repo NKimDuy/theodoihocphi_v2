@@ -1,0 +1,27 @@
+/* Bổ sung nhỏ cho giao diện AdminLTE ở chức năng quyết toán tuyển sinh */
+.bang-thanh-toan > thead > tr > th { text-align: center; vertical-align: middle; background: #f4f4f4; font-size: 13px; }
+.bang-thanh-toan > tbody > tr > td, .bang-thanh-toan > tfoot > tr > td { vertical-align: middle; }
+.bang-thanh-toan .form-control { min-width: 90px; }
+.bang-thanh-toan td.has-error .form-control { border-color: #dd4b39; background: #fff5f4; }
+.o-tu-dong { background: #f0f3f5; }
+.o-nhap { background: #fff; border: 1px solid #ccc; }
+.chu-thich { font-size: 12px; color: #777; }
+.o-mau { display: inline-block; width: 14px; height: 14px; vertical-align: middle; }
+.o-mau.o-tu-dong { border: 1px solid #ccc; }
+.tieu-de-phan { margin-top: 20px; font-weight: 600; }
+.tom-tat > div > span { display: block; font-size: 12px; }
+.tom-tat > div > b { font-size: 18px; }
+.thanh-luu { position: sticky; bottom: 0; z-index: 10; box-shadow: 0 -2px 6px rgba(0, 0, 0, .08); }
+.danh-sach-thieu { margin-bottom: 0; columns: 2; }
+.huong-dan li { margin-bottom: 6px; }
+.bang-ds td { vertical-align: middle !important; }
+@media (max-width: 991px) { .danh-sach-thieu { columns: 1; } }
+/* Độ rộng tối thiểu của từng loại ô để chữ không bị cắt khi nhập */
+.bang-thanh-toan input[name$="[ho_ten]"] { min-width: 170px; }
+.bang-thanh-toan input[name$="[chuc_vu]"], .bang-thanh-toan input[name$="[noi_dung_cong_viec]"] { min-width: 190px; }
+.bang-thanh-toan input[name$="[cccd]"], .bang-thanh-toan input[name$="[mst]"] { min-width: 125px; }
+.bang-thanh-toan input[name$="[ngan_hang]"], .bang-thanh-toan input[name="ngan_hang"] { min-width: 180px; }
+.bang-thanh-toan input[name$="[so_tai_khoan]"], .bang-thanh-toan input[name="so_tai_khoan"] { min-width: 140px; }
+.bang-thanh-toan input[name="mst"] { min-width: 120px; }
+.bang-thanh-toan .js-nhac-ten-dvlk { min-width: 200px; }
+.bang-thanh-toan .js-nhac-khoa { min-width: 150px; }
