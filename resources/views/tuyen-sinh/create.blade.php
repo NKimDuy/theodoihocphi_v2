@@ -27,7 +27,7 @@
                         <select id="ma_dvlk" name="ma_dvlk" class="form-control select2" style="width:100%" required>
                             <option value="">-- Chọn đơn vị liên kết --</option>
                             @foreach ($donVi as $dv)
-                                <option value="{{ $dv['ma'] }}" @selected(old('ma_dvlk') === $dv['ma'])>{{ $dv['ten'] }} ({{ $dv['ma'] }})</option>
+                                <option value="{{ $dv['maDp'] }}" @selected(old('ma_dvlk') === $dv['maDp'])>{{ $dv['ten'] }} ({{ $dv['ma'] }})</option>
                             @endforeach
                         </select>
                         <p class="help-block">Danh sách lấy từ API của Trường @if (config('services.ou_api.gia_lap')) <b class="text-orange">(đang dùng dữ liệu GIẢ LẬP cho demo)</b>@endif.</p>

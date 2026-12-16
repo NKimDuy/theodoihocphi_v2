@@ -4,8 +4,8 @@ namespace App\Services\OuApi;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Storage;
-use Throwable;
 
 /**
  * Gọi API của Trường Đại học Mở TP.HCM (thay cho db/api.php + db/connectAPI.php của hệ thống cũ).
@@ -14,11 +14,11 @@ use Throwable;
  *  - Token đọc từ .env (OU_API_TOKEN), không viết cứng trong code.
  *  - Mặc định KIỂM TRA chứng chỉ SSL (hệ thống cũ tắt CURLOPT_SSL_VERIFYPEER).
  *  - Có thời gian chờ tối đa (timeout) và cache kết quả để không gọi API liên tục.
- *  - Chế độ giả lập (OU_API_GIA_LAP=true) đọc danh sách từ storage/app/ou-api/dvlk-gia-lap.json.
  */
 class OuApiClient
 {
     private const CACHE_DVLK = 'ou_api.danh_sach_dvlk';
+    private const CACHE_LOP = 'ou_api.danh_sach_lop';
 
     /**
      * Danh sách đơn vị liên kết (endpoint /hdmdp), sắp xếp theo tên.
@@ -27,50 +27,43 @@ class OuApiClient
      *
      * @throws OuApiException
      */
-    public function danhSachDonViLienKet(): array
+    public function danhSachDonViLienKet(?string $maDp = null): array
     {
         $cauHinh = config('services.ou_api');
-
+        $layDanhSach = fn () => $this->chuanHoaDvlk($this->goi('hdmdp'));
         if ($cauHinh['gia_lap']) {
-            return $this->docGiaLap();
+            return $layDanhSach();
         }
 
-        return Cache::remember(self::CACHE_DVLK, now()->addMinutes($cauHinh['cache_phut']), function () use ($cauHinh) {
-            if (empty($cauHinh['token'])) {
-                throw new OuApiException('Chưa cấu hình OU_API_TOKEN trong file .env.');
-            }
+        return Cache::remember(self::CACHE_DVLK, now()->addMinutes($cauHinh['cache_phut']), $layDanhSach);
+    }
 
-            try {
-                $phanHoi = Http::withToken($cauHinh['token'])
-                    ->acceptJson()
-                    ->timeout($cauHinh['timeout'])
-                    ->withOptions(['verify' => $cauHinh['verify_ssl']])
-                    ->get(rtrim($cauHinh['base_url'], '/').'/hdmdp');
-            } catch (Throwable $e) {
-                throw new OuApiException('Không kết nối được API của Trường: '.$e->getMessage(), 0, $e);
-            }
+    public function danhSachLop(?string $maLop = null, ?string $maDp = null): array
+    {
+        $cauHinh = config('services.ou_api');
+        $layDanhSach = fn () => $this->chuanHoaLop($this->goi('dslopdp'));
+        if ($cauHinh['gia_lap']) {
+            return $layDanhSach();
+        }
 
-            if (! $phanHoi->successful()) {
-                throw new OuApiException('API của Trường trả về lỗi HTTP '.$phanHoi->status().'.');
-            }
+        return Cache::remember(self::CACHE_LOP, now()->addMinutes($cauHinh['cache_phut']), $layDanhSach);
+    }
 
-            $data = $phanHoi->json('data');
-            if (! is_array($data)) {
-                throw new OuApiException('Dữ liệu API trả về không đúng định dạng (thiếu "data").');
-            }
-
-            return $this->chuanHoa(array_map(fn ($dong) => [
-                'ma' => (string) ($dong['MaDP'] ?? ''),
-                'ten' => (string) ($dong['TenDP'] ?? ''),
-            ], $data));
-        });
+    public function hocPhiDongTheoKhoangNgay(string $maDp, string $tuNgay, string $denNgay, string $maDvpc = 'TX'): array
+    {
+        return $this->goi('qltv/hptheodpdaterangev1', [
+            'madvpc'   => $maDvpc,
+            'fromdate' => $tuNgay,
+            'todate'   => $denNgay,
+            'madp'     => $maDp,
+        ], giaiNen: true);
     }
 
     /** Tìm một đơn vị theo mã; trả về null nếu không có. */
     public function timDonVi(string $ma): ?array
     {
         foreach ($this->danhSachDonViLienKet() as $dv) {
-            if ($dv['ma'] === $ma) {
+            if ($dv['maDp'] === $ma) {
                 return $dv;
             }
         }
@@ -78,29 +71,122 @@ class OuApiClient
         return null;
     }
 
-    private function docGiaLap(): array
+    private function goi(string $duongDan, array $thamSo = [], bool $giaiNen = false): array
     {
-        $noiDung = Storage::disk('local')->get('ou-api/dvlk-gia-lap.json');
+        $cauHinh = config('services.ou_api');
+
+        if ($cauHinh['gia_lap'])
+            return $this->docGiaLap($duongDan);
+
+        if (empty($cauHinh['token']))
+            throw new OuApiException('Chưa cấu hình OU_API_TOKEN trong file .env');
+
+        try {
+            $phanHoi = Http::withToken($cauHinh['token'])
+                ->acceptJson()
+                ->timeout($cauHinh['timeout'])
+                ->withOptions(['verify' => $cauHinh['verify_ssl']])
+                ->get(rtrim($cauHinh['base_url'], '/').'/'.$duongDan, $thamSo);
+        } catch (ConnectionException $e) {
+            throw new OuApiException('Không kết nối được API của Trường: '.$e->getMessage(), 0, $e);
+        }
+
+        if (! $phanHoi->successful()) {
+            throw new OuApiException("API {$duongDan} trả về lỗi HTTP {$phanHoi->status()}.");
+        }
+
+        $json = $phanHoi->json();
+        if (! is_array($json) || ! array_key_exists('data', $json)) {
+            throw new OuApiException("API {$duongDan} trả về dữ liệu không đúng định dạng.");
+        }
+
+        if ($giaiNen) {
+            return $this->giaiNen($json['data'], $duongDan);
+        }
+
+        return is_array($json['data']) ? $json['data'] : [];
+    }
+
+    private function giaiNen(mixed $data, string $duongDan): array
+    {
+        if (! function_exists('bzdecompress')) {
+            throw new OuApiException('Máy chủ chưa bật tiện ích PHP bz2 (extension=bz2 trong php.ini).');
+        }
+
+        $nhiPhan = base64_decode((string) $data, true);
+        $chuoiJson = $nhiPhan === false ? false : bzdecompress($nhiPhan);
+        if (! is_string($chuoiJson)) {
+            throw new OuApiException("Không giải nén được dữ liệu của API {$duongDan}.");
+        }
+
+        $mang = json_decode($chuoiJson, true);
+        if (! is_array($mang)) {
+            throw new OuApiException("Dữ liệu giải nén của API {$duongDan} không phải JSON hợp lệ.");
+        }
+
+        return $mang;
+    }
+    
+    private function docGiaLap(string $duongDan): array
+    {
+        $tenFile = 'ou-api/' . str_replace('/', '__', $duongDan) . '.json';
+
+        if (! Storage::disk('local')->exists($tenFile)) {
+            throw new OuApiException("Đang bật giả lập nhưng chưa có file storage/app/private/{$tenFile}.");
+        }
+
+        $noiDung = Storage::disk('local')->get($tenFile);
         $data = json_decode((string) $noiDung, true);
 
         if (! is_array($data)) {
-            throw new OuApiException('Không đọc được file giả lập storage/app/ou-api/dvlk-gia-lap.json.');
+            throw new OuApiException("Không đọc được file giả lập {$tenFile}");
         }
 
-        return $this->chuanHoa($data);
+        return $data;
+    }
+    
+    private function chuanHoaDuLieuTraVeTuApi(mixed $value): string 
+    {
+        return trim(preg_replace('/\s+/u', ' ', (string) $value));
     }
 
-    /** Bỏ dòng thiếu mã/tên, bỏ khoảng trắng thừa, sắp xếp theo tên tiếng Việt. */
-    private function chuanHoa(array $ds): array
+    private function sapXepDuLieuTraVeTuApi(array $ds, string $giaTriSapXep): array
+    {
+        $collator = class_exists(\Collator::class) ? new \Collator('vi_VN') : null;
+        usort($ds, fn ($a, $b) => $collator ? $collator->compare($a[$giaTriSapXep], $b[$giaTriSapXep]) : strcmp($a[$giaTriSapXep], $b[$giaTriSapXep]));
+        
+        return $ds;
+    }
+
+    /** Bỏ dòng thiếu, bỏ khoảng trắng thừa, sắp xếp theo tên tiếng Việt. */
+    private function chuanHoaDvlk(array $ds): array
     {
         $ds = array_values(array_filter(array_map(fn ($d) => [
-            'ma' => trim((string) ($d['ma'] ?? '')),
-            'ten' => trim(preg_replace('/\s+/u', ' ', (string) ($d['ten'] ?? ''))),
-        ], $ds), fn ($d) => $d['ma'] !== '' && $d['ten'] !== ''));
+            'maDp' => $this->chuanHoaDuLieuTraVeTuApi($d['MaDP'] ?? null),
+            'tenDp' => $this->chuanHoaDuLieuTraVeTuApi($d['TenDP'] ?? null),
+        ], $ds), fn ($d) => $d['maDp'] !== '' && $d['tenDp'] !== '') ?? null);
 
-        $collator = class_exists(\Collator::class) ? new \Collator('vi_VN') : null;
-        usort($ds, fn ($a, $b) => $collator ? $collator->compare($a['ten'], $b['ten']) : strcmp($a['ten'], $b['ten']));
+        return $this->sapXepDuLieuTraVeTuApi($ds, 'tenDp');
+    }
 
-        return $ds;
+    /** Bỏ dòng thiếu, bỏ khoảng trắng thừa, sắp xếp theo tên tiếng Việt. */
+    private function chuanHoaLop(array $ds): array
+    {
+        $ds = array_values(
+            array_filter(
+                array_map(fn ($d) => [
+                    'maLop' => $this->chuanHoaDuLieuTraVeTuApi($d['MaLop'] ?? null),
+                    'tenLop' => $this->chuanHoaDuLieuTraVeTuApi($d['TenLop'] ?? null),
+                    'nienKhoa' => $this->chuanHoaDuLieuTraVeTuApi($d['NienKhoa'] ?? null),
+                    'maHe' => $this->chuanHoaDuLieuTraVeTuApi($d['MaHe'] ?? null),
+                    'tenHe' => $this->chuanHoaDuLieuTraVeTuApi($d['TenHe'] ?? null),
+                    'tenNganh' => $this->chuanHoaDuLieuTraVeTuApi($d['TenNgChng'] ?? null),
+                    'maDp' => $this->chuanHoaDuLieuTraVeTuApi($d['MaDP'] ?? null),
+                    'tenDp' => $this->chuanHoaDuLieuTraVeTuApi($d['TenDP'] ?? null),
+                ], $ds), fn ($d) => $d['maLop'] !== '' && $d['tenLop'] !== '' 
+            )
+        );
+
+        return $this->sapXepDuLieuTraVeTuApi($ds, 'tenLop');
     }
 }

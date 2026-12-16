@@ -69,8 +69,8 @@ class ThanhToanTuyenSinhService
     {
         return $this->trongGiaoDich(function () use ($donVi, $kqDoc, $tenFile, $userId) {
             $tt = ThanhToanTuyenSinh::create([
-                'ma_dvlk' => $donVi['ma'],
-                'ten_dvlk' => $donVi['ten'],
+                'ma_dvlk' => $donVi['maDp'],
+                'ten_dvlk' => $donVi['tenDp'],
                 'thoi_gian_tuyen_sinh' => $kqDoc['thoi_gian_trong_file'],
                 'dinh_muc_nhan_su' => TinhToanThanhToan::DINH_MUC_MAC_DINH,
                 'ngay_lap' => now()->toDateString(),

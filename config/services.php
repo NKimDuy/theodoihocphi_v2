@@ -44,9 +44,9 @@ return [
     'ou_api' => [
         'base_url' => env('OU_API_BASE_URL', 'https://api.ou.edu.vn/api/v1'),
         'token' => env('OU_API_TOKEN'),
-        'gia_lap' => (bool) env('OU_API_GIA_LAP', true),
+        'gia_lap' => (bool) env('OU_API_GIA_LAP', false),
         'verify_ssl' => (bool) env('OU_API_VERIFY_SSL', true),
-        'timeout' => (int) env('OU_API_TIMEOUT', 15),
+        'timeout' => (int) env('OU_API_TIMEOUT', 300),
         'cache_phut' => (int) env('OU_API_CACHE_PHUT', 360),
     ],
 
