@@ -27,7 +27,7 @@ class OuApiClient
      *
      * @throws OuApiException
      */
-    public function danhSachDonViLienKet(?string $maDp = null): array
+    public function danhSachDonViLienKet(): array
     {
         $cauHinh = config('services.ou_api');
         $layDanhSach = fn () => $this->chuanHoaDvlk($this->goi('hdmdp'));
@@ -38,9 +38,10 @@ class OuApiClient
         return Cache::remember(self::CACHE_DVLK, now()->addMinutes($cauHinh['cache_phut']), $layDanhSach);
     }
 
-    public function danhSachLop(?string $maLop = null, ?string $maDp = null): array
+    public function danhSachLop(): array
     {
         $cauHinh = config('services.ou_api');
+
         $layDanhSach = fn () => $this->chuanHoaLop($this->goi('dslopdp'));
         if ($cauHinh['gia_lap']) {
             return $layDanhSach();
@@ -49,6 +50,86 @@ class OuApiClient
         return Cache::remember(self::CACHE_LOP, now()->addMinutes($cauHinh['cache_phut']), $layDanhSach);
     }
 
+    /** Danh sách SV của một lớp trong một học kỳ. API: com/getdssvhkbylop */
+    public function danhSachSvTheoLopHk(string $nhhk, string $maLop, ?string $type = null, string $maDvpc = 'TX'): array
+    {
+        return $this->goi('com/getdssvhkbylop', [
+            'madvpc' => $maDvpc,
+            'nhhk'   => $nhhk,
+            'malop'  => $maLop,
+            'type'   => $type,
+        ]);
+    }
+
+    /** Thời khóa biểu (các môn mở) của ĐVLK trong một học kỳ. API: tkblopdp */
+    public function thoiKhoaBieuDonVi(string $nhhk, string $maDp, ?string $maLop = null, ?string $type = null): array
+    {
+        return $this->goi('tkblopdp', [
+            'nhhk'  => $nhhk,
+            'madp'  => $maDp,
+            'malop' => $maLop,
+            'type'  => $type,
+        ]);
+    }
+
+    /** Danh sách SV đăng ký một nhóm môn học. API: dkmh/dssv_mh_nh */
+    public function danhSachSvNhomLop(string $nhhk, string $maMh, string $maNh, string $maDvpc = 'TX'): array
+    {
+        return $this->goi('dkmh/dssv_mh_nh', [
+            'madvpc' => $maDvpc,
+            'nhhk'   => $nhhk,
+            'mamh'   => $maMh,
+            'manh'   => $maNh,
+        ]);
+    }
+
+    /** Thông tin cơ bản của một SV. API: student/basicinfo */
+    public function thongTinSinhVien(string $mssv): array
+    {
+        return $this->goi('student/basicinfo', ['masv' => $mssv]);
+    }
+
+    /** Các môn SV đã đăng ký trong một học kỳ. API: student/gettkb */
+    public function monHocSvDangKy(string $mssv, string $nhhk): array
+    {
+        return $this->goi('student/gettkb', [
+            'nhhk' => $nhhk,
+            'masv' => $mssv,
+        ]);
+    }
+
+    /** Hóa đơn học phí của SV. API: student/hoadonhp (dữ liệu tiền: không cache) */
+    public function hoaDonHocPhiSv(string $mssv, ?string $nhhk = null, ?string $soGbhp = null, string $all = '1', string $ttmh = '1'): array
+    {
+        return $this->goi('student/hoadonhp', [
+            'masv'   => $mssv,
+            'all'    => $all,
+            'nhhk'   => $nhhk,
+            'ttmh'   => $ttmh,
+            'sogbhp' => $soGbhp,
+        ]);
+    }
+
+    /** Học phí theo ĐVLK trong một học kỳ. API: qltv/hptheodp (dữ liệu nén) */
+    public function hocPhiTheoDonVi(string $nhhk, string $maDp): array
+    {
+        return $this->goi('qltv/hptheodp', [
+            'nhhk' => $nhhk,
+            'madp' => $maDp,
+        ], giaiNen: true);
+    }
+
+    /** Học phí tổ thi trực tuyến của ĐVLK theo học kỳ (quyết toán thi). API: qltv/hptheodpdaterangenhomthi (dữ liệu nén) */
+    public function hocPhiToThiTheoHocKy(string $nhhk, string $maDp, string $maDvpc = 'TT'): array
+    {
+        return $this->goi('qltv/hptheodpdaterangenhomthi', [
+            'nhhk'   => $nhhk,
+            'madp'   => $maDp,
+            'madvpc' => $maDvpc,
+        ], giaiNen: true);
+    }
+
+    /** Hóa đơn học phí sinh viêm theo khoảng ngày */
     public function hocPhiDongTheoKhoangNgay(string $maDp, string $tuNgay, string $denNgay, string $maDvpc = 'TX'): array
     {
         return $this->goi('qltv/hptheodpdaterangev1', [
