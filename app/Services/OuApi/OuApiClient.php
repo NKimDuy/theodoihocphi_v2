@@ -50,7 +50,10 @@ class OuApiClient
         return Cache::remember(self::CACHE_LOP, now()->addMinutes($cauHinh['cache_phut']), $layDanhSach);
     }
 
-    /** Danh sách SV của một lớp trong một học kỳ. API: com/getdssvhkbylop */
+    /** 
+     * Danh sách SV của một lớp trong một học kỳ. API: com/getdssvhkbylop 
+     * type truyền vào kqdkmh trả về kết quả đkmh học kỳ, bỏ trống sẽ lấy theo lớp sinh viên
+     */
     public function danhSachSvTheoLopHk(string $nhhk, string $maLop, ?string $type = null, string $maDvpc = 'TX'): array
     {
         return $this->goi('com/getdssvhkbylop', [
@@ -61,7 +64,10 @@ class OuApiClient
         ]);
     }
 
-    /** Thời khóa biểu (các môn mở) của ĐVLK trong một học kỳ. API: tkblopdp */
+    /** 
+     * Thời khóa biểu (các môn mở) của ĐVLK trong một học kỳ. API: tkblopdp 
+     * Nếu type truyền vào dslop thì chỉ lấy ds lớp được mở tại địa phương, bỏ trống sẽ lấy thông tin TKB
+     */
     public function thoiKhoaBieuDonVi(string $nhhk, string $maDp, ?string $maLop = null, ?string $type = null): array
     {
         return $this->goi('tkblopdp', [
@@ -84,7 +90,7 @@ class OuApiClient
     }
 
     /** Thông tin cơ bản của một SV. API: student/basicinfo */
-    public function thongTinSinhVien(string $mssv): array
+    public function thongTinSv(string $mssv): array
     {
         return $this->goi('student/basicinfo', ['masv' => $mssv]);
     }
