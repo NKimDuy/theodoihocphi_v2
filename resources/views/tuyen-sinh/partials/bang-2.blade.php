@@ -1,10 +1,10 @@
 {{-- BẢNG 2: chi tiết họ tên từng người được thanh toán. --}}
 @php $b2 = $kq['bang2']; $tien = fn ($v) => \App\Support\DinhDang::tien($v); @endphp
 
-<div class="form-inline" style="margin-bottom:10px">
-    <div class="form-group @error('ty_le_quan_ly') has-error @enderror">
+<div class="d-flex flex-wrap align-items-center gap-2 nhom-ngang" style="margin-bottom:10px">
+    <div class="mb-3 @error('ty_le_quan_ly') has-error @enderror">
         <label>Tỷ lệ chi phí quản lý (phần I):</label>
-        <input type="text" name="ty_le_quan_ly" class="form-control input-sm text-right" style="width:80px" maxlength="6" placeholder="5"
+        <input type="text" name="ty_le_quan_ly" class="form-control form-control-sm text-end" style="width:80px" maxlength="6" placeholder="5"
                value="{{ old('ty_le_quan_ly', $hienTyLe($tt->ty_le_quan_ly)) }}"> %
         <span class="text-muted"> × Tổng học phí học kỳ đầu tiên {{ $tien($tt->tong_hoc_phi) }} = Tổng (I)</span>
     </div>
@@ -32,7 +32,7 @@
             <small class="text-muted">= {{ $tien($tt->tong_hoc_phi) }} × <span class="js-ty-le-quan-ly-hien">{{ \App\Support\DinhDang::tyLe($tt->ty_le_quan_ly) }}</span>
                 — Khóa tuyển sinh: <span class="js-nhac-khoa">{{ $tt->khoa_tuyen_sinh }}</span></small>
         </td>
-        <td class="text-right"><b class="js-tong-quan-ly">{{ $tien($b2['tong_quan_ly']) }}</b></td>
+        <td class="text-end"><b class="js-tong-quan-ly">{{ $tien($b2['tong_quan_ly']) }}</b></td>
         <td colspan="3" class="js-trang-thai-phan-bo">
             Đã phân bổ: <b class="js-da-phan-bo">{{ $tien($b2['da_phan_bo_quan_ly']) }}</b> —
             Còn lại: <b class="js-chua-phan-bo">{{ $tien($b2['chua_phan_bo_quan_ly']) }}</b>
@@ -42,9 +42,9 @@
 </table>
 </div>
 @if ($choSua)
-    <button type="button" class="btn btn-default btn-sm js-them-dong" data-loai="quan_ly"><i class="fa fa-plus"></i> Thêm người (phần I)</button>
+    <button type="button" class="btn btn-default btn-sm js-them-dong" data-loai="quan_ly"><i class="bi bi-plus-lg"></i> Thêm người (phần I)</button>
 @endif
-<p class="help-block">Mức chi của từng người nhập tay; tổng các dòng phải bằng Tổng (I) thì mới "Hoàn tất và gửi" được.</p>
+<p class="form-text">Mức chi của từng người nhập tay; tổng các dòng phải bằng Tổng (I) thì mới "Hoàn tất và gửi" được.</p>
 
 <h4 class="tieu-de-phan">II. Mức chi phụ trách tư vấn tuyển sinh</h4>
 <div class="table-responsive">
@@ -64,12 +64,12 @@
     <tfoot>
     <tr class="dong-tong">
         <td colspan="7" class="text-center"><b>TỔNG (II):</b></td>
-        <td class="text-right"><b class="js-tong-tu-van">{{ $tien($b2['tong_tu_van']) }}</b></td>
+        <td class="text-end"><b class="js-tong-tu-van">{{ $tien($b2['tong_tu_van']) }}</b></td>
         <td colspan="3"></td>
     </tr>
     <tr class="dong-tong">
         <td colspan="7" class="text-center"><b>TỔNG CỘNG (I + II):</b></td>
-        <td class="text-right"><b class="js-tong-cong-2">{{ $tien($b2['tong_cong']) }}</b></td>
+        <td class="text-end"><b class="js-tong-cong-2">{{ $tien($b2['tong_cong']) }}</b></td>
         <td colspan="3"></td>
     </tr>
     <tr>
@@ -79,5 +79,5 @@
 </table>
 </div>
 @if ($choSua)
-    <button type="button" class="btn btn-default btn-sm js-them-dong" data-loai="tu_van"><i class="fa fa-plus"></i> Thêm người (phần II)</button>
+    <button type="button" class="btn btn-default btn-sm js-them-dong" data-loai="tu_van"><i class="bi bi-plus-lg"></i> Thêm người (phần II)</button>
 @endif

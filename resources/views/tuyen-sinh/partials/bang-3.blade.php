@@ -6,11 +6,11 @@
         <p class="text-muted">Bộ thanh toán này chưa có bảng thanh toán bổ sung.</p>
         @if ($tt->trang_thai->choPhepTaoXoaBangBoSung())
             <button type="submit" name="hanh_dong" value="tao_bang_bo_sung" class="btn btn-primary">
-                <i class="fa fa-plus-circle"></i> Tạo bảng thanh toán bổ sung
+                <i class="bi bi-plus-circle"></i> Tạo bảng thanh toán bổ sung
             </button>
-            <p class="help-block">Các thay đổi đang nhập ở các bảng khác sẽ được lưu cùng lúc.</p>
+            <p class="form-text">Các thay đổi đang nhập ở các bảng khác sẽ được lưu cùng lúc.</p>
         @else
-            <p class="text-muted"><i class="fa fa-lock"></i> Chỉ tạo được ở bước "Nhập thông tin ban đầu".</p>
+            <p class="text-muted"><i class="bi bi-lock-fill"></i> Chỉ tạo được ở bước "Nhập thông tin ban đầu".</p>
         @endif
     </div>
 @else
@@ -32,9 +32,9 @@
         <tfoot>
         <tr class="dong-tong">
             <td colspan="7" class="text-center"><b>TỔNG CỘNG:</b> <small class="text-muted">Khóa tuyển sinh: <span class="js-nhac-khoa">{{ $tt->khoa_tuyen_sinh }}</span></small></td>
-            <td class="text-right"><b class="js-tong-3">{{ $tien($b3['tong_thanh_tien']) }}</b></td>
-            <td class="text-right"><b class="js-thue-3">{{ $tien($b3['tong_thue_tncn']) }}</b></td>
-            <td class="text-right"><b class="js-thuc-nhan-3">{{ $tien($b3['tong_thuc_nhan']) }}</b></td>
+            <td class="text-end"><b class="js-tong-3">{{ $tien($b3['tong_thanh_tien']) }}</b></td>
+            <td class="text-end"><b class="js-thue-3">{{ $tien($b3['tong_thue_tncn']) }}</b></td>
+            <td class="text-end"><b class="js-thuc-nhan-3">{{ $tien($b3['tong_thuc_nhan']) }}</b></td>
             <td colspan="3"></td>
         </tr>
         <tr>
@@ -44,15 +44,15 @@
     </table>
     </div>
     @if ($choSua)
-        <button type="button" class="btn btn-default btn-sm js-them-dong" data-loai="bo_sung"><i class="fa fa-plus"></i> Thêm người</button>
+        <button type="button" class="btn btn-default btn-sm js-them-dong" data-loai="bo_sung"><i class="bi bi-plus-lg"></i> Thêm người</button>
     @endif
-    <p class="help-block">Thuế TNCN nhập tay (bản demo). Thực nhận = Thành tiền − Thuế TNCN.</p>
+    <p class="form-text">Thuế TNCN nhập tay (bản demo). Thực nhận = Thành tiền − Thuế TNCN.</p>
 
     @if ($tt->trang_thai->choPhepTaoXoaBangBoSung())
         <hr>
         <button type="submit" name="hanh_dong" value="xoa_bang_bo_sung" class="btn btn-danger btn-sm"
                 data-xac-nhan="Xóa bảng thanh toán bổ sung và toàn bộ các dòng trong bảng?">
-            <i class="fa fa-trash"></i> Xóa bảng bổ sung
+            <i class="bi bi-trash"></i> Xóa bảng bổ sung
         </button>
     @endif
 @endif

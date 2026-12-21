@@ -193,10 +193,11 @@
 
         // Mở đúng tab theo #hash trên URL (vd #bang-3 sau khi tạo bảng bổ sung)
         if (window.location.hash) {
-            $('.nav-tabs a[href="' + window.location.hash + '"]').tab('show');
+            var nutTab = document.querySelector('.nav-tabs [data-bs-target="' + window.location.hash + '"]');
+            if (nutTab) { bootstrap.Tab.getOrCreateInstance(nutTab).show(); }
         }
-        $('.nav-tabs a').on('shown.bs.tab', function (e) {
-            if (window.history.replaceState) { window.history.replaceState(null, '', e.target.hash); }
+        $('.nav-tabs [data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+            if (window.history.replaceState) { window.history.replaceState(null, '', e.target.getAttribute('data-bs-target')); }
         });
 
         $(document).on('click', '.js-them-dong', function () { themDong($(this).data('loai')); daSua = true; });
@@ -219,10 +220,7 @@
         // Không cho phím Enter tự gửi form (tránh bấm nhầm nút khác)
         $f.on('keydown', 'input', function (e) { if (e.key === 'Enter') { e.preventDefault(); } });
 
-        // Xác nhận các thao tác quan trọng
-        $(document).on('click', '[data-xac-nhan]', function (e) {
-            if (!window.confirm($(this).data('xac-nhan'))) { e.preventDefault(); e.stopImmediatePropagation(); }
-        });
+        // Xác nhận các thao tác quan trọng: do public/js/app.js lo (hộp xác nhận chung của hệ thống, đọc data-xac-nhan trên nút)
 
         // Gửi form chính: không hỏi "rời trang"
         $f.on('submit', function () { daSua = false; });

@@ -35,7 +35,7 @@ class QuyetToanTuyenSinhTest extends TestCase
 
     private function taoBang(): ThanhToanTuyenSinh
     {
-        $this->post(route('tuyen-sinh.store'), ['ma_dvlk' => 'GL01', 'file_danh_sach' => $this->fileThu()])
+        $this->post(route('tuyen-sinh.store'), ['ma_dvlk' => 'VT', 'file_danh_sach' => $this->fileThu()])
             ->assertRedirect();
 
         return ThanhToanTuyenSinh::latest('id')->firstOrFail();
@@ -92,7 +92,7 @@ class QuyetToanTuyenSinhTest extends TestCase
     public function test_cac_man_hinh_hien_thi_duoc_o_moi_trang_thai(): void
     {
         $this->get(route('tuyen-sinh.index'))->assertOk()->assertSee('Chưa có bảng thanh toán nào.');
-        $this->get(route('tuyen-sinh.create'))->assertOk()->assertSee('Trung tâm Giáo dục thường xuyên tỉnh Bà Rịa - Vũng Tàu');
+        $this->get(route('tuyen-sinh.create'))->assertOk()->assertSee('Trung tâm GDNN-GDTX Bà Rịa - Vũng Tàu');
 
         $tt = $this->taoBang();
         $this->get(route('tuyen-sinh.show', $tt))->assertOk()->assertSee('Cần bổ sung trước khi');
@@ -121,7 +121,7 @@ class QuyetToanTuyenSinhTest extends TestCase
     {
         $tt = $this->taoBang();
 
-        $this->assertSame('GL01', $tt->ma_dvlk);
+        $this->assertSame('VT', $tt->ma_dvlk);
         $this->assertSame(19, $tt->tong_so_sinh_vien);
         $this->assertSame(118020000, $tt->tong_hoc_phi);
         $this->assertSame(TrangThaiThanhToan::NhapThongTin, $tt->trang_thai);
@@ -135,7 +135,7 @@ class QuyetToanTuyenSinhTest extends TestCase
     {
         $this->taoBang();
 
-        $this->post(route('tuyen-sinh.store'), ['ma_dvlk' => 'GL02', 'file_danh_sach' => $this->fileThu()])
+        $this->post(route('tuyen-sinh.store'), ['ma_dvlk' => 'TE', 'file_danh_sach' => $this->fileThu()])
             ->assertRedirect()
             ->assertSessionHas('ket_qua_import', fn ($kq) => $kq['tong_loi'] === 19
                 && str_contains($kq['loi'][0]['noi_dung'], 'chỉ được thanh toán tiền tuyển sinh một lần'));
@@ -152,7 +152,7 @@ class QuyetToanTuyenSinhTest extends TestCase
         $tam = tempnam(sys_get_temp_dir(), 'loi').'.xlsx';
         IOFactory::createWriter($book, 'Xlsx')->save($tam);
 
-        $this->post(route('tuyen-sinh.store'), ['ma_dvlk' => 'GL01', 'file_danh_sach' => $this->fileThu($tam)])
+        $this->post(route('tuyen-sinh.store'), ['ma_dvlk' => 'VT', 'file_danh_sach' => $this->fileThu($tam)])
             ->assertRedirect()
             ->assertSessionHas('ket_qua_import', fn ($kq) => $kq['tong_loi'] === 2);
 

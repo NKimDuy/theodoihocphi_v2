@@ -131,6 +131,12 @@ return [
     |
     */
 
-    'serializable_classes' => false,
+    // Chỉ cho phép đúng các lớp của "phiên tính" được giải nén từ cache (chống lỗ hổng unserialize).
+    'serializable_classes' => [
+        App\Services\QuyetToan\PhienTinh::class,
+        App\Services\QuyetToan\KetQuaTinh::class,
+        App\Enums\He::class,
+        App\Enums\LoaiQuyetToan::class,
+    ],
 
 ];

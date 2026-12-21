@@ -3,7 +3,7 @@
     $tenHanhDong = ['tao_moi' => 'Tạo mới', 'nhap_lai_danh_sach' => 'Nhập lại danh sách SV', 'luu' => 'Lưu',
         'tao_bang_bo_sung' => 'Tạo bảng bổ sung', 'xoa_bang_bo_sung' => 'Xóa bảng bổ sung', 'doi_trang_thai' => 'Đổi trạng thái'];
 @endphp
-<table class="table table-condensed table-striped">
+<table class="table table-sm table-striped">
     <thead><tr><th style="width:150px">Thời gian</th><th style="width:200px">Người thực hiện</th><th style="width:180px">Thao tác</th><th>Ghi chú</th></tr></thead>
     <tbody>
     @forelse ($tt->nhatKy as $nk)

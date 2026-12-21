@@ -6,17 +6,22 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
+        // Tài khoản người dùng. Thay bảng `user` cũ (khóa chính là email, 2 cột mật khẩu hash_hmac).
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
             $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            $table->string('ho_ten');
+            $table->string('dien_thoai', 20)->nullable();
+            $table->string('password')->nullable();
+            // Mã mật khẩu của hệ thống cũ (hash_hmac sha256, khóa = email). Lần đăng nhập đầu khớp thì đổi sang bcrypt rồi xóa.
+            $table->string('mat_khau_cu', 128)->nullable();
+            $table->string('mat_khau_cu_2', 128)->nullable();
+            $table->string('vai_tro', 20)->index();
+            $table->string('chuc_danh', 30)->nullable();
+            $table->boolean('hoat_dong')->default(true);
+            $table->timestamp('dang_nhap_luc')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
@@ -37,13 +42,10 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('users');
     }
 };

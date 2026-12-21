@@ -25,7 +25,8 @@ class DinhDang
     }
 
     /** 2000 -> "20%", 250 -> "2,5%", 1234 -> "12,34%". */
-    public static function tyLe(?int $phanVan): string
+    /** 1700 → "17%"; $coDau = false → "17" (để điền sẵn vào ô nhập). */
+    public static function tyLe(?int $phanVan, bool $coDau = true): string
     {
         if ($phanVan === null) {
             return '';
@@ -34,13 +35,23 @@ class DinhDang
         $chuoi = number_format($phanVan / 100, 2, ',', '');
         $chuoi = rtrim(rtrim($chuoi, '0'), ',');
 
-        return $chuoi.'%';
+        return $coDau ? $chuoi.'%' : $chuoi;
     }
 
     /**
      * Chuyển chuỗi người dùng nhập ("20", "20%", "2,5", "2.5") thành số phần vạn (2000, 250).
      * Chỉ chấp nhận tối đa 2 chữ số thập phân và giá trị trong khoảng 0..100%.
      */
+    /** Như docTyLe nhưng nhập sai thì trả null (để báo lỗi ở ô nhập thay vì văng lỗi). */
+    public static function thuDocTyLe(string|int|float|null $giaTri): ?int
+    {
+        try {
+            return self::docTyLe($giaTri);
+        } catch (\InvalidArgumentException) {
+            return null;
+        }
+    }
+
     public static function docTyLe(string|int|float|null $giaTri): ?int
     {
         if ($giaTri === null) {

@@ -1,4 +1,4 @@
-@extends('layouts.adminlte')
+@extends('layouts.app')
 @use('App\Support\DinhDang')
 
 @section('title', 'Quyết toán tuyển sinh')
@@ -9,23 +9,23 @@
 @endsection
 
 @section('content')
-<div class="box box-primary">
-    <div class="box-header with-border">
-        <h3 class="box-title">Danh sách bảng thanh toán</h3>
-        <div class="box-tools">
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Danh sách bảng thanh toán</h3>
+        <div class="card-tools">
             <a href="{{ route('tuyen-sinh.file-mau') }}" class="btn btn-default btn-sm">
-                <i class="fa fa-download"></i> Tải file mẫu danh sách SV
+                <i class="bi bi-download"></i> Tải file mẫu danh sách SV
             </a>
             <a href="{{ route('tuyen-sinh.create') }}" class="btn btn-primary btn-sm">
-                <i class="fa fa-plus"></i> Tạo bảng thanh toán mới
+                <i class="bi bi-plus-lg"></i> Tạo bảng thanh toán mới
             </a>
         </div>
     </div>
 
-    <div class="box-body">
-        <form method="GET" class="form-inline" style="margin-bottom:10px">
-            <label for="loc-trang-thai">Trạng thái:</label>
-            <select id="loc-trang-thai" name="trang_thai" class="form-control input-sm" onchange="this.form.submit()">
+    <div class="card-body">
+        <form method="GET" class="d-flex flex-wrap align-items-center gap-2 nhom-ngang" style="margin-bottom:10px">
+            <label for="loc-trang-thai" class="fw-bold">Trạng thái:</label>
+            <select id="loc-trang-thai" name="trang_thai" class="form-select form-select-sm" onchange="this.form.submit()">
                 <option value="">-- Tất cả --</option>
                 @foreach ($trangThai as $t)
                     <option value="{{ $t->value }}" @selected(request('trang_thai') === $t->value)>{{ $t->nhan() }}</option>
@@ -41,10 +41,10 @@
                     <th>Đơn vị liên kết</th>
                     <th>Khóa tuyển sinh</th>
                     <th class="text-center">Số SV</th>
-                    <th class="text-right">Tổng học phí HK đầu</th>
-                    <th class="text-right">Mức chi còn lại cho đơn vị (bảng 1)</th>
-                    <th class="text-right">Tổng cộng bảng 2</th>
-                    <th class="text-right">Thực nhận bảng 3</th>
+                    <th class="text-end">Tổng học phí HK đầu</th>
+                    <th class="text-end">Mức chi còn lại cho đơn vị (bảng 1)</th>
+                    <th class="text-end">Tổng cộng bảng 2</th>
+                    <th class="text-end">Thực nhận bảng 3</th>
                     <th class="text-center">Trạng thái</th>
                     <th class="text-center">Ngày lập</th>
                     <th></th>
@@ -58,15 +58,15 @@
                         <td>{{ $tt->ten_dvlk }}<br><small class="text-muted">Mã: {{ $tt->ma_dvlk }}</small></td>
                         <td>{{ $tt->khoa_tuyen_sinh }}</td>
                         <td class="text-center">{{ $tt->tong_so_sinh_vien }}</td>
-                        <td class="text-right">{{ DinhDang::tien($tt->tong_hoc_phi) }}</td>
-                        <td class="text-right">{{ DinhDang::tien($kq['bang1']['muc_chi_con_lai']) }}</td>
-                        <td class="text-right">{{ DinhDang::tien($kq['bang2']['tong_cong']) }}</td>
-                        <td class="text-right">{{ $tt->co_bang_bo_sung ? DinhDang::tien($kq['bang3']['tong_thuc_nhan']) : '—' }}</td>
+                        <td class="text-end">{{ DinhDang::tien($tt->tong_hoc_phi) }}</td>
+                        <td class="text-end">{{ DinhDang::tien($kq['bang1']['muc_chi_con_lai']) }}</td>
+                        <td class="text-end">{{ DinhDang::tien($kq['bang2']['tong_cong']) }}</td>
+                        <td class="text-end">{{ $tt->co_bang_bo_sung ? DinhDang::tien($kq['bang3']['tong_thuc_nhan']) : '—' }}</td>
                         <td class="text-center"><span class="label {{ $tt->trang_thai->mauNhan() }}">{{ $tt->trang_thai->nhan() }}</span></td>
                         <td class="text-center">{{ $tt->ngay_lap->format('d/m/Y') }}</td>
                         <td class="text-center">
                             <a href="{{ route('tuyen-sinh.show', $tt) }}" class="btn btn-xs btn-info">
-                                <i class="fa {{ $tt->trang_thai->choPhepSua() ? 'fa-pencil' : 'fa-eye' }}"></i>
+                                <i class="bi {{ $tt->trang_thai->choPhepSua() ? 'bi-pencil' : 'bi-eye' }}"></i>
                                 {{ $tt->trang_thai->choPhepSua() ? 'Nhập / sửa' : 'Xem' }}
                             </a>
                         </td>
@@ -79,7 +79,7 @@
         </div>
     </div>
     @if ($ds->hasPages())
-        <div class="box-footer clearfix">{{ $ds->links('pagination::default') }}</div>
+        <div class="card-footer clearfix">{{ $ds->links() }}</div>
     @endif
 </div>
 @endsection
